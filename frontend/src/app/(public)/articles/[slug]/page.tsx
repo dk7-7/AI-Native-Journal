@@ -85,10 +85,9 @@ export default async function SingleArticlePage({
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
-      />
+      <script type="application/ld+json">
+        {JSON.stringify(jsonLd).replace(/</g, "\\u003c")}
+      </script>
       <ArticleReaderClient article={article} />
     </>
   );

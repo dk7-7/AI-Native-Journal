@@ -19,6 +19,8 @@
     "@types/three": "^0.187.0",
     "axios": "^1.8.0",
     "framer-motion": "^14.14.0",
+    "html-react-parser": "^6.1.10",
+    "isomorphic-dompurify": "^3.19.0",
     "lenis": "^1.3.28",
     "lucide-react": "^0.475.0",
     "next": "^15.2.0",

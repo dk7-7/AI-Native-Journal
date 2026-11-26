@@ -2,6 +2,8 @@
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import DOMPurify from "isomorphic-dompurify";
+import parse from "html-react-parser";
 import {
   ArrowLeft,
   ArrowRight,
@@ -66,6 +68,11 @@ export function ArticleReaderClient({ article }: { article: PublicArticleDetail 
   const { html: bodyWithIds, headings } = useMemo(
     () => injectHeadingIds(article.body_html),
     [article.body_html]
+  );
+
+  const renderedBody = useMemo(
+    () => parse(DOMPurify.sanitize(bodyWithIds)),
+    [bodyWithIds]
   );
 
   useEffect(() => {
@@ -355,8 +362,9 @@ export function ArticleReaderClient({ article }: { article: PublicArticleDetail 
 
             <div
               className={`article-prose ${bodySizeClass} leading-relaxed space-y-4 [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:mt-8 [&_h2]:mb-3 [&_h3]:text-xl [&_h3]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_p]:leading-relaxed [&_blockquote]:border-l-2 [&_blockquote]:border-brand-600 [&_blockquote]:pl-4 [&_blockquote]:italic [&_blockquote]:my-6 [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:space-y-1.5`}
-              dangerouslySetInnerHTML={{ __html: bodyWithIds }}
-            />
+            >
+              {renderedBody}
+            </div>
 
             <div className="rounded-2xl border border-neutral-200 bg-neutral-50 text-neutral-900 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
