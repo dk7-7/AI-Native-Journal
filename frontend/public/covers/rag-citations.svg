@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#1E1B4B"/>
+  <rect x="110" y="150" width="180" height="140" fill="#312E81" stroke="#A5B4FC" stroke-width="2"/>
+  <rect x="510" y="150" width="180" height="140" fill="#065F46" stroke="#6EE7B7" stroke-width="2"/>
+  <path d="M290 220 H510" stroke="#FBBF24" stroke-width="4"/>
+  <text x="200" y="225" fill="#E0E7FF" font-family="monospace" font-size="16" text-anchor="middle">CHUNKS</text>
+  <text x="600" y="225" fill="#D1FAE5" font-family="monospace" font-size="16" text-anchor="middle">CITATIONS</text>
+  <text x="400" y="395" fill="#C7D2FE" font-family="monospace" font-size="14" text-anchor="middle">GROUNDED RAG + REFUSAL GATE</text>
+</svg>

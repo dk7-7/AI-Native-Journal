@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#F4EBE1"/>
+  <rect x="200" y="60" width="320" height="330" fill="#FFFFFF" stroke="#180C05" stroke-width="3"/>
+  <rect x="545" y="60" width="130" height="190" fill="#FAF7F2" stroke="#180C05" stroke-width="2"/>
+  <line x1="230" y1="110" x2="490" y2="110" stroke="#180C05" stroke-width="6"/>
+  <line x1="230" y1="150" x2="460" y2="150" stroke="#7E4A28" stroke-width="3"/>
+  <line x1="230" y1="180" x2="480" y2="180" stroke="#7E4A28" stroke-width="3"/>
+  <line x1="230" y1="210" x2="420" y2="210" stroke="#7E4A28" stroke-width="3"/>
+  <text x="610" y="155" fill="#180C05" font-family="monospace" font-size="13" text-anchor="middle">STICKY TOC</text>
+  <text x="360" y="360" fill="#542D15" font-family="monospace" font-size="14" text-anchor="middle">700PX MEASURE</text>
+</svg>

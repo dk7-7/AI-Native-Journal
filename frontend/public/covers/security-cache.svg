@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#331A0B"/>
+  <polygon points="400,85 520,145 500,290 400,355 300,290 280,145" fill="#180C05" stroke="#E6A15C" stroke-width="3"/>
+  <text x="400" y="218" fill="#FFFDF9" font-family="monospace" font-size="18" text-anchor="middle">NH3 + RATE LIMIT</text>
+  <text x="400" y="248" fill="#E6A15C" font-family="monospace" font-size="14" text-anchor="middle">CACHED SUMMARIES</text>
+</svg>

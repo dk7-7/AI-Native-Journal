@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#180C05"/>
+  <circle cx="400" cy="225" r="150" stroke="#E6A15C" stroke-width="3" stroke-dasharray="10 6"/>
+  <rect x="140" y="165" width="160" height="120" fill="#542D15" stroke="#FFFDF9" stroke-width="2"/>
+  <rect x="500" y="165" width="160" height="120" fill="#A1441E" stroke="#FFFDF9" stroke-width="2"/>
+  <path d="M300 225 H500" stroke="#E6A15C" stroke-width="4"/>
+  <circle cx="400" cy="225" r="28" fill="#FFFDF9"/>
+  <text x="220" y="232" fill="#FFFDF9" font-family="monospace" font-size="16" text-anchor="middle">AI DRAFT</text>
+  <text x="580" y="232" fill="#FFFDF9" font-family="monospace" font-size="16" text-anchor="middle">PUBLISHED</text>
+  <text x="400" y="405" fill="#DECFC0" font-family="monospace" font-size="14" text-anchor="middle">HUMAN-IN-THE-LOOP APPROVAL GATE</text>
+</svg>

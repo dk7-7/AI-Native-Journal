@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <rect width="800" height="450" fill="#0F291E"/>
+  <circle cx="150" cy="110" r="55" fill="#F59E0B"/>
+  <path d="M195 145 L330 220" stroke="#FCD34D" stroke-width="4" stroke-dasharray="8 6"/>
+  <ellipse cx="440" cy="245" rx="180" ry="95" fill="#15803D" stroke="#ECFDF5" stroke-width="3"/>
+  <path d="M260 245 Q440 210 620 245" stroke="#A7F3D0" stroke-width="3"/>
+  <text x="440" y="255" fill="#ECFDF5" font-family="monospace" font-size="20" text-anchor="middle">CHLOROPLAST</text>
+  <text x="400" y="405" fill="#A7F3D0" font-family="monospace" font-size="14" text-anchor="middle">LIGHT REACTIONS + CALVIN CYCLE</text>
+</svg>

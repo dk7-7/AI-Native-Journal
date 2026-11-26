@@ -1,0 +1,14 @@
+{"question": "article publishing flow of the AI-Native Journal", "expected_intent": "product_help", "expected_keywords": ["draft", "submit", "approve", "publish"]}
+{"question": "How do I publish an article?", "expected_intent": "product_help", "expected_keywords": ["draft", "approve", "publish"]}
+{"question": "Who can approve articles?", "expected_intent": "product_help", "expected_keywords": ["editor"]}
+{"question": "What happens when an article is rejected?", "expected_intent": "product_help", "expected_keywords": ["draft", "reason"]}
+{"question": "What can an editor do?", "expected_intent": "product_help", "expected_keywords": ["approvals", "approve", "reject"]}
+{"question": "How do I upload a PDF to the knowledge assistant?", "expected_intent": "product_help", "expected_keywords": ["pdf", "knowledge"]}
+{"question": "What is AI Draft Assist?", "expected_intent": "product_help", "expected_keywords": ["draft", "tiptap"]}
+{"question": "Why can't I publish my article?", "expected_intent": "product_help", "expected_keywords": ["approved", "editor"]}
+{"question": "What is this app?", "expected_intent": "product_help", "expected_keywords": ["ai-native journal", "human"]}
+{"question": "How do I add a cover image?", "expected_intent": "product_help", "expected_keywords": ["cover", "editor"]}
+{"question": "What size should a cover image be?", "expected_intent": "product_help", "expected_keywords": ["1600", "800", "5 mb"]}
+{"question": "Why can't I publish with a cover image?", "expected_intent": "product_help", "expected_keywords": ["alt text", "required"]}
+{"question": "How do I get notified when my article is approved?", "expected_intent": "product_help", "expected_keywords": ["notification", "/settings/notifications"]}
+{"question": "Why didn't I get an email?", "expected_intent": "product_help", "expected_keywords": ["email", "/settings/notifications"]}

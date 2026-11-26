@@ -1,0 +1,5 @@
+{"question": "What are the three roles in the RBAC model?", "expected_facts": ["admin", "editor", "user"], "source_doc": "rbac_guide.md", "source_page": 1, "answerable": true}
+{"question": "How are articles approved before publishing?", "expected_facts": ["editor", "pending_review", "approved"], "source_doc": "rbac_guide.md", "source_page": 1, "answerable": true}
+{"question": "What embedding dimension is configured for document chunks?", "expected_facts": ["768"], "source_doc": "rag_spec.txt", "source_page": 1, "answerable": true}
+{"question": "What is the capital of Mars in 2099?", "expected_facts": [], "source_doc": null, "source_page": null, "answerable": false}
+{"question": "Who won the 2028 Formula 1 championship?", "expected_facts": [], "source_doc": null, "source_page": null, "answerable": false}

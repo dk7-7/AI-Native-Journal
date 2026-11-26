@@ -1,0 +1,17 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "ai-color-palette",
+        "value": "*",
+        "files": [
+          "src/components/landing/sections/Topics.tsx"
+        ],
+        "createdAt": "2026-11-25T07:27:23.393Z",
+        "reason": "user confirmed: 3D Landing Page Plan section 6 specifies cyan #22d3ee, violet #8b5cf6, and magenta #ec4899 on #05060f"
+      }
+    ]
+  }
+}
