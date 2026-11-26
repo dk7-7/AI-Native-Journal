@@ -43,3 +43,8 @@ dev = [
 asyncio_mode = "auto"
 testpaths = ["tests"]
 pythonpath = ["."]
+
+[tool.uv]
+override-dependencies = [
+    "websockets>=16.1",
+]
