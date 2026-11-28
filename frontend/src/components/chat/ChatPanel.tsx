@@ -82,7 +82,7 @@ export default function ChatPanel({
     const el = scrollContainerRef.current;
     if (!el) return;
     const distanceFromBottom = el.scrollHeight - el.scrollTop - el.clientHeight;
-    setIsScrolledUp(distanceFromBottom > 80);
+    setIsScrolledUp(distanceFromBottom > 120);
   };
 
   const handleSendAndFocus = useCallback(
@@ -190,7 +190,7 @@ export default function ChatPanel({
           role="log"
           aria-live="polite"
           aria-label="Chat messages"
-          className="h-full overflow-y-auto overscroll-contain px-4 py-4"
+          className="h-full overflow-y-auto overscroll-contain px-4 pt-4 pb-14"
         >
           {messages.length === 0 ? (
             <div className="flex h-full flex-col justify-center space-y-4 text-center">
@@ -271,7 +271,7 @@ export default function ChatPanel({
               setIsScrolledUp(false);
               scrollToLatest("smooth");
             }}
-            className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1 rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-md transition hover:bg-brand-50 hover:text-brand-700"
+            className="absolute bottom-3 left-1/2 z-10 flex -translate-x-1/2 items-center gap-1 rounded-full border border-neutral-200 bg-white px-3 py-1 text-[11px] font-medium text-neutral-700 shadow-md transition hover:bg-brand-50 hover:text-brand-700"
           >
             <ArrowDown className="h-3 w-3" />
             Scroll to latest

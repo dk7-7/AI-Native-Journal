@@ -74,7 +74,7 @@ export function ChatInput({
             onKeyDown={handleKeyDown}
             placeholder="Ask a question..."
             aria-label="Ask the library assistant"
-            className="chat-input-textarea max-h-24 w-full resize-none border-0 bg-transparent text-[14px] leading-[1.45] text-neutral-900 shadow-none outline-none ring-0 placeholder:text-neutral-400 focus:outline-none focus:ring-0 focus-visible:outline-none"
+            className="chat-textarea chat-input-textarea max-h-24 w-full resize-none border-0 bg-transparent text-[14px] leading-[1.45] text-neutral-900 shadow-none outline-none ring-0 placeholder:text-neutral-400 focus:outline-none focus:ring-0 focus-visible:outline-none"
           />
           {input.length >= COUNTER_THRESHOLD && (
             <div className="mt-0.5 text-right text-[10px] leading-none text-neutral-400">

@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 from typing import List, Optional, Tuple
 
 import nh3
-from sqlalchemy import select
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.ai.gemini_client import estimate_read_time, gemini_client, sanitize_html, strip_html
@@ -19,6 +19,7 @@ from app.db.models.user import User, UserRole
 from app.repositories.approval_repo import ApprovalRepository
 from app.repositories.category_repo import CategoryRepository
 from app.repositories.content_repo import ContentRepository
+from app.services.category_defaults import get_others_category, resolve_category_id
 from app.schemas.content import (
     CategoryCreate,
     CategoryUpdate,
@@ -117,6 +118,8 @@ class ContentService:
         cat = await self.categories.get_by_id(category_id)
         if not cat:
             raise NotFoundError("Category", category_id)
+        if cat.slug == "others" and payload.name is not None and payload.name != cat.name:
+            raise ValidationError("The Others category cannot be renamed.")
         if payload.name is not None:
             cat.name = payload.name
         if payload.description is not None:
@@ -133,6 +136,14 @@ class ContentService:
         cat = await self.categories.get_by_id(category_id)
         if not cat:
             raise NotFoundError("Category", category_id)
+        if cat.slug == "others":
+            raise ValidationError("The Others category cannot be deleted.")
+        fallback = await get_others_category(self.db)
+        await self.db.execute(
+            update(Content)
+            .where(Content.category_id == cat.id)
+            .values(category_id=fallback.id)
+        )
         await self.categories.delete(cat)
         await self.activity.log(
             "user", actor.id, "category.delete", "category", category_id, actor_role=actor.role.value
@@ -220,7 +231,7 @@ class ContentService:
             cover_image_caption=payload.cover_image_caption,
             cover_image_credit=nh3.clean(payload.cover_image_credit, tags=set()).strip() if payload.cover_image_credit else None,
             status=ContentStatus.DRAFT,
-            category_id=payload.category_id or None,
+            category_id=await resolve_category_id(self.db, payload.category_id),
             author_id=actor.id,
             created_by_agent=created_by_agent,
             read_time_minutes=estimate_read_time(clean_html),
@@ -274,7 +285,9 @@ class ContentService:
         if payload.cover_image_credit is not None:
             item.cover_image_credit = nh3.clean(payload.cover_image_credit, tags=set()).strip()
         if payload.category_id is not None:
-            item.category_id = payload.category_id or None
+            item.category_id = await resolve_category_id(self.db, payload.category_id)
+        elif not item.category_id:
+            item.category_id = (await get_others_category(self.db)).id
         if payload.tags is not None:
             await self.repo.replace_tags(item, payload.tags)
 
@@ -288,6 +301,8 @@ class ContentService:
         item.content_version = (item.content_version or 1) + 1
         item.content_hash = compute_content_hash(item.title, item.body_html)
         item.updated_at = datetime.now(timezone.utc)
+        from app.ai.cache import bump_corpus_version
+        bump_corpus_version()
 
         await self.activity.log(
             "user",
@@ -423,9 +438,12 @@ class ContentService:
                 f"{item.title} {item.summary or ''} {strip_html(item.body_html)}"
             )
 
-        from app.services.knowledge_service import KnowledgeService
+        from app.ai.adk_agents import has_adk_credentials
+        from app.ai.cache import bump_corpus_version
+        from app.services.knowledge_service import KnowledgeService, run_index_published_article_task
 
-        await KnowledgeService(self.db).index_published_article(item)
+        if not has_adk_credentials():
+            await KnowledgeService(self.db).index_published_article(item)
 
         await self.activity.log(
             "user",
@@ -449,6 +467,10 @@ class ContentService:
         )
         await self.db.commit()
         await self.db.refresh(item)
+        bump_corpus_version()
+        if has_adk_credentials():
+            import asyncio
+            asyncio.create_task(run_index_published_article_task(item.id))
         return to_content_out(item)
 
     async def unpublish_content(self, content_id: str, actor: User) -> ContentOut:
@@ -466,9 +488,11 @@ class ContentService:
         item.embedding = None
         item.updated_at = datetime.now(timezone.utc)
 
+        from app.ai.cache import bump_corpus_version
         from app.services.knowledge_service import KnowledgeService
 
         await KnowledgeService(self.db).remove_article_index(item.id)
+        bump_corpus_version()
 
         if actor.role == UserRole.ADMIN and item.author_id != actor.id:
             from app.services.notification_service import NotificationService
@@ -514,9 +538,11 @@ class ContentService:
             await get_cover_storage().delete_variants(item.cover_image_url)
             item.cover_image_url = None
 
+        from app.ai.cache import bump_corpus_version
         from app.services.knowledge_service import KnowledgeService
 
         await KnowledgeService(self.db).remove_article_index(item.id)
+        bump_corpus_version()
         await self.activity.log(
             "user",
             actor.id,

@@ -111,13 +111,24 @@ class GeminiClient:
         )
 
     async def generate_draft(
-        self, topic: str, tone: str = "editorial, clear", word_count: int = 400
+        self,
+        topic: str,
+        tone: str = "editorial, clear",
+        word_count: int = 400,
+        categories: List[str] | None = None,
     ) -> Tuple[ContentDraft, str]:
+        category_options = [
+            *(name for name in (categories or []) if name.casefold() != "others"),
+            "Others",
+        ]
         prompt = (
             f"Write a structured CMS article draft about: {topic}.\n"
             f"Tone: {tone}.\n"
             f"Target length: ~{word_count} words.\n"
-            "Return valid HTML in body_html using <h2>, <p>, <ul>, <li>, <strong> tags only."
+            f"Suggest one category from [{', '.join(category_options)}] and a confidence from 0 to 1. "
+            "Use Others if confidence is below 0.6 or no listed category clearly matches.\n"
+            "Return structured JSON including title, summary, body_html, tags, suggested_category, "
+            "and category_confidence. Use valid HTML in body_html with <h2>, <p>, <ul>, <li>, <strong> only."
         )
 
         if has_adk_credentials():
@@ -140,7 +151,21 @@ class GeminiClient:
                     summary=data["summary"],
                     body_html=sanitize_html(data["body_html"]),
                     tags=data.get("tags", [])[:6],
+                    suggested_category=data.get("suggested_category", "Others"),
+                    category_confidence=data.get("category_confidence", 0.0),
                 )
+                match = next(
+                    (
+                        name
+                        for name in category_options
+                        if name.casefold() == draft.suggested_category.strip().casefold()
+                    ),
+                    None,
+                )
+                if draft.category_confidence < 0.6 or not match:
+                    draft.suggested_category = "Others"
+                else:
+                    draft.suggested_category = match
                 return draft, model_name
             except Exception as exc:
                 logger.warning("ADK draft generation failed, using template fallback: %s", exc)
@@ -162,6 +187,8 @@ class GeminiClient:
                 f"<p>Editors can refine this draft in the TipTap workspace before submitting it for human approval.</p>"
             ),
             tags=["ai-draft", "editorial", "cms"],
+            suggested_category="Others",
+            category_confidence=0.3,
         )
         return draft, f"{self.model}-fallback"
 

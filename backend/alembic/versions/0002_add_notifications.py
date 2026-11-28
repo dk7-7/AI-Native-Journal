@@ -10,12 +10,14 @@ import sqlalchemy as sa
 
 
 revision = "0002_add_notifications"
-down_revision = "0001_add_cover_image_fields"
+down_revision = "0001_cover_image_fields"
 branch_labels = None
 depends_on = None
 
 
 def upgrade() -> None:
+    if sa.inspect(op.get_bind()).has_table("notifications"):
+        return
     op.create_table(
         "notifications",
         sa.Column("id", sa.String(length=36), primary_key=True),

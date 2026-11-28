@@ -16,6 +16,8 @@ class ContentDraft(BaseModel):
     summary: str
     body_html: str
     tags: List[str] = Field(default_factory=list)
+    suggested_category: str = "Others"
+    category_confidence: float = Field(default=0.0, ge=0.0, le=1.0)
 
 
 class AIGenerateResponse(BaseModel):

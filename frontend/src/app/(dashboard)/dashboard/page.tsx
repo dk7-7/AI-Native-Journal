@@ -4,13 +4,14 @@ import React from "react";
 import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
 import {
+  Bot,
   CheckCircle2,
   ClipboardCheck,
   Clock,
   FileEdit,
   FileText,
 } from "lucide-react";
-import { dashboardApi } from "@/lib/api-client";
+import { agentsApi, dashboardApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
 import { CoverImage } from "@/components/ui/CoverImage";
 
@@ -20,6 +21,13 @@ export default function DashboardPage() {
   const { data: dashboard, isLoading } = useQuery({
     queryKey: ["dashboard-stats", user?.id ?? "anon"],
     queryFn: dashboardApi.stats,
+    enabled: !!user,
+    refetchInterval: 5000,
+  });
+
+  const { data: aiActivity } = useQuery({
+    queryKey: ["ai-activity-status", user?.id ?? "anon"],
+    queryFn: agentsApi.activityStatus,
     enabled: !!user,
     refetchInterval: 5000,
   });
@@ -297,6 +305,65 @@ export default function DashboardPage() {
             ))
           )}
         </div>
+      </div>
+
+      {/* AI Activity Status Card */}
+      <div className="bg-white rounded-2xl border border-neutral-200 p-6">
+        <div className="flex items-center justify-between pb-4 border-b border-neutral-100">
+          <h2 className="font-semibold text-neutral-900 flex items-center gap-2">
+            <Bot className="w-4 h-4 text-brand-600" />
+            AI Activity Status
+          </h2>
+          <Link
+            href="/agents"
+            className="text-xs font-medium text-brand-600 hover:text-brand-700"
+          >
+            Open AI Agents
+          </Link>
+        </div>
+        <div className="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+            <p className="text-neutral-500">Agent Runs</p>
+            <p className="mt-1 text-lg font-semibold text-neutral-900">
+              {aiActivity?.total_runs ?? 0}
+            </p>
+          </div>
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+            <p className="text-neutral-500">Success Rate</p>
+            <p className="mt-1 text-lg font-semibold text-neutral-900">
+              {aiActivity?.success_rate ?? 0}%
+            </p>
+          </div>
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+            <p className="text-neutral-500">Docs Indexing</p>
+            <p className="mt-1 text-lg font-semibold text-neutral-900">
+              {aiActivity?.active_indexing_jobs ?? 0}
+            </p>
+          </div>
+          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-3">
+            <p className="text-neutral-500">Media Analyzing</p>
+            <p className="mt-1 text-lg font-semibold text-neutral-900">
+              {aiActivity?.active_media_jobs ?? 0}
+            </p>
+          </div>
+        </div>
+        {aiActivity && aiActivity.recent_runs.length > 0 && (
+          <div className="mt-4 divide-y divide-neutral-100">
+            {aiActivity.recent_runs.slice(0, 4).map((run) => (
+              <div
+                key={run.id}
+                className="py-2 flex items-center justify-between gap-3 text-xs"
+              >
+                <span className="truncate font-medium text-neutral-800">
+                  {run.task}
+                </span>
+                <span className="shrink-0 rounded-full border border-neutral-200 bg-neutral-50 px-2 py-0.5 text-[11px] capitalize text-neutral-600">
+                  {run.status}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </div>
   );

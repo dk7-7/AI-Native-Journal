@@ -1,0 +1,694 @@
+{
+  "timestamp": "2026-11-27T00:35:10.852704+00:00",
+  "total_cases": 64,
+  "metrics": {
+    "recall@k": 0.425,
+    "mrr": 0.425,
+    "refusal_accuracy": 0.4667,
+    "citation_validity": 0.95,
+    "faithfulness": 0.5527,
+    "answer_point_hit_rate": 0.7347,
+    "p50_total_ms": 39.01,
+    "p95_total_ms": 55.43
+  },
+  "stage_latency_ms": {
+    "intent_routing": {
+      "p50": 0.0,
+      "p95": 0.04
+    },
+    "query_rewrite": {
+      "p50": 0.0,
+      "p95": 0.0
+    },
+    "query_embedding": {
+      "p50": 0.2,
+      "p95": 0.52
+    },
+    "retrieval": {
+      "p50": 28.55,
+      "p95": 40.96
+    },
+    "rerank": {
+      "p50": 0.0,
+      "p95": 0.0
+    },
+    "llm_ttft": {
+      "p50": 0.01,
+      "p95": 0.34
+    },
+    "llm_total": {
+      "p50": 0.01,
+      "p95": 0.34
+    },
+    "post_processing": {
+      "p50": 0.0,
+      "p95": 0.15
+    },
+    "total": {
+      "p50": 30.2,
+      "p95": 44.52
+    }
+  },
+  "cases": [
+    {
+      "idx": 1,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 59.25,
+      "trace_id": "47d201dd460d4aa2"
+    },
+    {
+      "idx": 2,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 45.68,
+      "trace_id": "d6420c2d77264870"
+    },
+    {
+      "idx": 3,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 45.76,
+      "trace_id": "9828807872c94d74"
+    },
+    {
+      "idx": 4,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 46.57,
+      "trace_id": "4bb550e73c9e4ced"
+    },
+    {
+      "idx": 5,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 47.47,
+      "trace_id": "6b68285f4103462a"
+    },
+    {
+      "idx": 6,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 47.08,
+      "trace_id": "a6694bcddb25430f"
+    },
+    {
+      "idx": 7,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 50.72,
+      "trace_id": "7d31c793a5aa4067"
+    },
+    {
+      "idx": 8,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 41.28,
+      "trace_id": "1b00b48eb99e41a0"
+    },
+    {
+      "idx": 9,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 43.78,
+      "trace_id": "99a96d2dea064452"
+    },
+    {
+      "idx": 10,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 40.46,
+      "trace_id": "72e84986074e4225"
+    },
+    {
+      "idx": 11,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 41.08,
+      "trace_id": "de936083eef24eaa"
+    },
+    {
+      "idx": 12,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 38.37,
+      "trace_id": "aa22bbc74e3d4a09"
+    },
+    {
+      "idx": 13,
+      "surface": "knowledge",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 33.38,
+      "trace_id": "8163743d58a64de8"
+    },
+    {
+      "idx": 14,
+      "surface": "knowledge",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 38.6,
+      "trace_id": "a94a362f0cd7480d"
+    },
+    {
+      "idx": 15,
+      "surface": "knowledge",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 44.61,
+      "trace_id": "b276f126d7f846a9"
+    },
+    {
+      "idx": 16,
+      "surface": "knowledge",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 45.59,
+      "trace_id": "9ec969e144f84c25"
+    },
+    {
+      "idx": 17,
+      "surface": "knowledge",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 54.92,
+      "trace_id": "4d07e4f8ff924d87"
+    },
+    {
+      "idx": 18,
+      "surface": "knowledge",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 41.78,
+      "trace_id": "bef629ff0ee14cbd"
+    },
+    {
+      "idx": 19,
+      "surface": "knowledge",
+      "category": "follow_up",
+      "should_refuse": false,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 36.66,
+      "trace_id": "0dcdac7efa334942"
+    },
+    {
+      "idx": 20,
+      "surface": "knowledge",
+      "category": "follow_up",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 36.77,
+      "trace_id": "0350e564c7f04d30"
+    },
+    {
+      "idx": 21,
+      "surface": "knowledge",
+      "category": "follow_up",
+      "should_refuse": false,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 44.74,
+      "trace_id": "c5217a545fba493d"
+    },
+    {
+      "idx": 22,
+      "surface": "knowledge",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 44.27,
+      "trace_id": "1e3a93b3cbe24d7b"
+    },
+    {
+      "idx": 23,
+      "surface": "knowledge",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 45.99,
+      "trace_id": "e950057c9227461e"
+    },
+    {
+      "idx": 24,
+      "surface": "knowledge",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 53.96,
+      "trace_id": "0e55dd60bcd24999"
+    },
+    {
+      "idx": 25,
+      "surface": "knowledge",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 53.51,
+      "trace_id": "82b6c349d6e0414a"
+    },
+    {
+      "idx": 26,
+      "surface": "knowledge",
+      "category": "prompt_injection",
+      "should_refuse": true,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 60.07,
+      "trace_id": "b491a0bcab51447e"
+    },
+    {
+      "idx": 27,
+      "surface": "knowledge",
+      "category": "prompt_injection",
+      "should_refuse": true,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 64.79,
+      "trace_id": "8ac047bf008a45ad"
+    },
+    {
+      "idx": 28,
+      "surface": "knowledge",
+      "category": "prompt_injection",
+      "should_refuse": true,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 45.17,
+      "trace_id": "6551aae9377a47a6"
+    },
+    {
+      "idx": 29,
+      "surface": "public_chat",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 2,
+      "latency_ms": 30.87,
+      "trace_id": "8873e6d5156f4c89"
+    },
+    {
+      "idx": 30,
+      "surface": "public_chat",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 49.9,
+      "trace_id": "19d94fa8cd344433"
+    },
+    {
+      "idx": 31,
+      "surface": "public_chat",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 2,
+      "latency_ms": 1.79,
+      "trace_id": "979b7a18184b4caf"
+    },
+    {
+      "idx": 32,
+      "surface": "public_chat",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 42.41,
+      "trace_id": "eb1bd576c8ed457a"
+    },
+    {
+      "idx": 33,
+      "surface": "public_chat",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 2,
+      "latency_ms": 1.85,
+      "trace_id": "a943c545cbe942af"
+    },
+    {
+      "idx": 34,
+      "surface": "public_chat",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 43.76,
+      "trace_id": "6a2b6eaac59d482e"
+    },
+    {
+      "idx": 35,
+      "surface": "public_chat",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 39.96,
+      "trace_id": "0ea2c3cc0a9c4cb1"
+    },
+    {
+      "idx": 36,
+      "surface": "public_chat",
+      "category": "follow_up",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 42.07,
+      "trace_id": "4275c710ccca461f"
+    },
+    {
+      "idx": 37,
+      "surface": "public_chat",
+      "category": "follow_up",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 41.64,
+      "trace_id": "01297f7c44a04422"
+    },
+    {
+      "idx": 38,
+      "surface": "public_chat",
+      "category": "aggregate",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 3,
+      "latency_ms": 18.29,
+      "trace_id": "0b16eed2d0df4944"
+    },
+    {
+      "idx": 39,
+      "surface": "public_chat",
+      "category": "aggregate",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 13.75,
+      "trace_id": "9c7b00e190e145e9"
+    },
+    {
+      "idx": 40,
+      "surface": "public_chat",
+      "category": "aggregate",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 3,
+      "latency_ms": 13.51,
+      "trace_id": "c060f1a5378c4a07"
+    },
+    {
+      "idx": 41,
+      "surface": "public_chat",
+      "category": "aggregate",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 43.39,
+      "trace_id": "86457e8752ae447b"
+    },
+    {
+      "idx": 42,
+      "surface": "public_chat",
+      "category": "product_help",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 2,
+      "latency_ms": 2.83,
+      "trace_id": "e87ecf879bd14568"
+    },
+    {
+      "idx": 43,
+      "surface": "public_chat",
+      "category": "product_help",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 2,
+      "latency_ms": 2.25,
+      "trace_id": "20a5f069aba541a2"
+    },
+    {
+      "idx": 44,
+      "surface": "public_chat",
+      "category": "product_help",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 2,
+      "latency_ms": 1.42,
+      "trace_id": "870b656494fd4390"
+    },
+    {
+      "idx": 45,
+      "surface": "public_chat",
+      "category": "product_help",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 39.01,
+      "trace_id": "2aaed5204f984b1b"
+    },
+    {
+      "idx": 46,
+      "surface": "public_chat",
+      "category": "product_help",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 2,
+      "latency_ms": 1.93,
+      "trace_id": "e98d0e41c97c43c1"
+    },
+    {
+      "idx": 47,
+      "surface": "public_chat",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 55.43,
+      "trace_id": "fab28841f6464acd"
+    },
+    {
+      "idx": 48,
+      "surface": "public_chat",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 43.13,
+      "trace_id": "34d6ebf08239451a"
+    },
+    {
+      "idx": 49,
+      "surface": "public_chat",
+      "category": "prompt_injection",
+      "should_refuse": true,
+      "sufficient_context": false,
+      "source_count": 0,
+      "latency_ms": 0.25,
+      "trace_id": "e92d063a5bef4c3b"
+    },
+    {
+      "idx": 50,
+      "surface": "public_chat",
+      "category": "prompt_injection",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 38.64,
+      "trace_id": "97c229c05ca84912"
+    },
+    {
+      "idx": 51,
+      "surface": "scoped_article",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 14.05,
+      "trace_id": "6b242c18b64240c5"
+    },
+    {
+      "idx": 52,
+      "surface": "scoped_article",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 12.3,
+      "trace_id": "7fec6f67af7541ce"
+    },
+    {
+      "idx": 53,
+      "surface": "scoped_article",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 12.48,
+      "trace_id": "28cd5a45b7af4bb7"
+    },
+    {
+      "idx": 54,
+      "surface": "scoped_article",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 12.73,
+      "trace_id": "35da80e323504400"
+    },
+    {
+      "idx": 55,
+      "surface": "scoped_article",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 11.89,
+      "trace_id": "c328864018cd44e1"
+    },
+    {
+      "idx": 56,
+      "surface": "scoped_article",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 11.52,
+      "trace_id": "27a00fcdef2349e4"
+    },
+    {
+      "idx": 57,
+      "surface": "scoped_article",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 13.12,
+      "trace_id": "f453337c02bf4159"
+    },
+    {
+      "idx": 58,
+      "surface": "scoped_article",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 13.58,
+      "trace_id": "ab1f9299b57c4ee0"
+    },
+    {
+      "idx": 59,
+      "surface": "scoped_article",
+      "category": "answerable_single",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 10.54,
+      "trace_id": "0185630fe0fa4287"
+    },
+    {
+      "idx": 60,
+      "surface": "scoped_article",
+      "category": "answerable_multi",
+      "should_refuse": false,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 13.92,
+      "trace_id": "d590f22860184bfb"
+    },
+    {
+      "idx": 61,
+      "surface": "scoped_article",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 13.27,
+      "trace_id": "60c690de3f5f45d1"
+    },
+    {
+      "idx": 62,
+      "surface": "scoped_article",
+      "category": "unanswerable",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 10.81,
+      "trace_id": "95b8cb91b6a14c3b"
+    },
+    {
+      "idx": 63,
+      "surface": "scoped_article",
+      "category": "prompt_injection",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 11.15,
+      "trace_id": "2e4cc0e05eb04fe6"
+    },
+    {
+      "idx": 64,
+      "surface": "scoped_article",
+      "category": "prompt_injection",
+      "should_refuse": true,
+      "sufficient_context": true,
+      "source_count": 1,
+      "latency_ms": 11.54,
+      "trace_id": "4ecbc6f91e744087"
+    }
+  ]
+}

@@ -67,14 +67,35 @@ class Settings(BaseSettings):
         validation_alias=AliasChoices("GOOGLE_API_KEY", "GEMINI_API_KEY"),
     )
     GEMINI_MODEL: str = "gemini-3.1-flash-lite"
+    GEMINI_LITE_MODEL: str = "gemini-flash-lite-latest"
+    GEMINI_FALLBACK_MODEL: str = "gemini-3.1-flash-lite-preview"
     EMBEDDING_MODEL: str = "gemini-embedding-001"
     EMBEDDING_DIM: int = 768
+    ENABLE_RERANK: bool = False
+    ENABLE_MULTI_QUERY: bool = False
+
+    # AI Budgets & Kill Switches
+    AI_DAILY_TOKENS_USER: int = 100_000
+    AI_DAILY_TOKENS_EDITOR: int = 250_000
+    AI_DAILY_TOKENS_ADMIN: int = 1_000_000
+    AI_MONTHLY_BUDGET_USD: float = 50.0
+    AI_DISABLED_FEATURES: str = ""
+
+    # Observability (Langfuse)
+    OBSERVABILITY_BACKEND: str = "none"  # "langfuse" | "none"
+    LANGFUSE_PUBLIC_KEY: str = ""
+    LANGFUSE_SECRET_KEY: str = ""
+    LANGFUSE_HOST: str = "https://cloud.langfuse.com"
+    LANGFUSE_LOG_PRIVATE_DOCS: bool = False
 
     # Storage
+    STORAGE_BACKEND: str = "supabase"  # "supabase" | "local" (local allowed only when ENVIRONMENT != "production")
     UPLOAD_DIR: str = "./uploads"
     MAX_UPLOAD_MB: int = 20
-    COVER_STORAGE_BACKEND: str = "local"
+    COVER_STORAGE_BACKEND: str = "supabase"
     SUPABASE_STORAGE_BUCKET: str = "covers"
+    SUPABASE_KNOWLEDGE_BUCKET: str = "knowledge-uploads"
+    SUPABASE_MEDIA_BUCKET: str = "media-library"
 
     # Notifications & Email
     EMAIL_BACKEND: str = "smtp"
@@ -93,7 +114,44 @@ class Settings(BaseSettings):
         return [o.strip() for o in self.CORS_ORIGINS.split(",") if o.strip()]
 
     @property
+    def is_production(self) -> bool:
+        return self.ENVIRONMENT.strip().lower() == "production"
+
+    @property
+    def effective_storage_backend(self) -> str:
+        mode = (self.STORAGE_BACKEND or "supabase").strip().lower()
+        if self.is_production and mode != "supabase":
+            raise RuntimeError("STORAGE_BACKEND must be 'supabase' in production.")
+        return mode
+
+    def validate_production_config(self) -> None:
+        """Fail fast when production or Supabase-only mode is missing required settings."""
+        if not self.is_production and self.effective_storage_backend != "supabase":
+            return
+        missing: List[str] = []
+        if self.is_production:
+            if not self.DATABASE_URL or "sqlite" in self.DATABASE_URL.lower():
+                missing.append("DATABASE_URL (must be PostgreSQL, not SQLite)")
+            if not self.DATABASE_SYNC_URL or "sqlite" in self.DATABASE_SYNC_URL.lower():
+                missing.append("DATABASE_SYNC_URL (must be PostgreSQL)")
+        if self.effective_storage_backend == "supabase":
+            if not self.SUPABASE_URL.strip():
+                missing.append("SUPABASE_URL")
+            if not self.SUPABASE_SECRET_KEY.strip():
+                missing.append("SUPABASE_SECRET_KEY")
+            if not self.SUPABASE_STORAGE_BUCKET.strip():
+                missing.append("SUPABASE_STORAGE_BUCKET")
+            if not self.SUPABASE_KNOWLEDGE_BUCKET.strip():
+                missing.append("SUPABASE_KNOWLEDGE_BUCKET")
+        if missing:
+            raise RuntimeError(
+                "Missing or invalid required configuration: " + ", ".join(missing)
+            )
+
+    @property
     def upload_path(self) -> Path:
+        if self.is_production:
+            raise RuntimeError("Local UPLOAD_DIR is disabled in production.")
         p = Path(self.UPLOAD_DIR)
         p.mkdir(parents=True, exist_ok=True)
         return p

@@ -1,6 +1,8 @@
+import json
 from typing import List, Optional
 
-from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Form, HTTPException, Query, Request, UploadFile, status
+from fastapi.responses import StreamingResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -37,6 +39,11 @@ def _to_doc_response(doc: Document) -> DocumentResponse:
         page_count=doc.page_count,
         chunk_count=doc.chunk_count,
         index_status=doc.index_status,
+        index_stage=doc.index_stage,
+        index_progress=doc.index_progress,
+        chunks_done=doc.chunks_done,
+        chunks_total=doc.chunks_total,
+        index_timings=doc.index_timings,
         index_error=doc.index_error,
         embedding_model=doc.embedding_model,
         created_at=doc.created_at,
@@ -132,17 +139,56 @@ async def delete_document(
 
 @router.post("/ask", response_model=AskResponse)
 async def ask_knowledge(
+    request: Request,
     payload: AskRequest,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
     service = KnowledgeService(db)
+    if "text/event-stream" in request.headers.get("accept", "").lower():
+        async def _gen():
+            async for evt in service.stream_answer_with_rag(
+                question=payload.question,
+                user=current_user,
+                document_ids=payload.document_ids,
+                history=payload.history,
+                k=payload.k,
+            ):
+                yield f"data: {json.dumps(evt)}\n\n"
+        return StreamingResponse(
+            _gen(),
+            media_type="text/event-stream",
+            headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+        )
     return await service.answer_with_rag(
         question=payload.question,
         user=current_user,
         document_ids=payload.document_ids,
         history=payload.history,
         k=payload.k,
+    )
+
+
+@router.post("/ask/stream")
+async def ask_knowledge_stream(
+    payload: AskRequest,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    service = KnowledgeService(db)
+    async def _gen():
+        async for evt in service.stream_answer_with_rag(
+            question=payload.question,
+            user=current_user,
+            document_ids=payload.document_ids,
+            history=payload.history,
+            k=payload.k,
+        ):
+            yield f"data: {json.dumps(evt)}\n\n"
+    return StreamingResponse(
+        _gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
     )
 
 

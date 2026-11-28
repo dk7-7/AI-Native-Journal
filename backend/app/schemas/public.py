@@ -68,9 +68,13 @@ class PublicAskRequest(BaseModel):
 
 
 class PublicAskSource(BaseModel):
+    type: Literal["article", "document", "kb"] = "article"
+    id: str = ""
     title: str
-    slug: str
-    excerpt: str
+    slug: str = ""
+    page: Optional[int] = None
+    section: Optional[str] = None
+    excerpt: str = ""
 
 
 class PublicChatAction(BaseModel):
@@ -78,22 +82,50 @@ class PublicChatAction(BaseModel):
     href: str
 
 
+class Step(BaseModel):
+    title: str
+    detail: str
+    href: Optional[str] = None
+
+
+class StructuredAnswer(BaseModel):
+    used_passages: List[int] = Field(default_factory=list)
+    sufficient_context: bool
+    kind: Literal["answer", "workflow", "list", "summary", "refusal"] = "answer"
+    headline: str
+    flow: List[str] = Field(default_factory=list)
+    steps: List[Step] = Field(default_factory=list)
+    points: List[str] = Field(default_factory=list)
+    body: str = ""
+    tip: Optional[str] = None
+    actions: List[PublicChatAction] = Field(default_factory=list)
+    suggestions: List[str] = Field(default_factory=list)
+
+
 class PublicAskResponse(BaseModel):
+    intent: str = "article_qa"
+    kind: Literal["answer", "workflow", "list", "summary", "refusal"] = "answer"
+    headline: str = ""
+    flow: List[str] = Field(default_factory=list)
+    steps: List[Step] = Field(default_factory=list)
+    points: List[str] = Field(default_factory=list)
+    body: str = ""
+    tip: Optional[str] = None
     answer: str
     sufficient_context: bool
-    ai_generated: bool = True
-    intent: str = "article_qa"
+    confidence: str = "high"
     sources: List[PublicAskSource] = Field(default_factory=list)
     actions: List[PublicChatAction] = Field(default_factory=list)
     suggestions: List[str] = Field(default_factory=list)
+    trace_id: Optional[str] = None
+    error_code: Optional[str] = None
+    # Deprecated aliases kept for one release
+    ai_generated: bool = True
     article_title: Optional[str] = None
 
 
-class PublicChatStructuredAnswer(BaseModel):
-    answer: str
-    sufficient_context: bool
-    citations: List[int] = Field(default_factory=list)
-    suggestions: List[str] = Field(default_factory=list)
+class PublicChatStructuredAnswer(StructuredAnswer):
+    pass
 
 
 class PublicChatTurn(BaseModel):

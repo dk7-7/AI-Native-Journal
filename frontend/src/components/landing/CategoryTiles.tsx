@@ -12,6 +12,14 @@ export function CategoryTiles({
   categories,
   loading = false,
 }: CategoryTilesProps) {
+  const visibleCategories = categories
+    .filter((category) => category.slug !== "others" || category.article_count > 0)
+    .sort((a, b) => {
+      if (a.slug === "others") return 1;
+      if (b.slug === "others") return -1;
+      return a.name.localeCompare(b.name);
+    });
+
   return (
     <section aria-labelledby="categories-heading" className="animate-reveal space-y-5">
       <div className="flex items-end justify-between">
@@ -46,13 +54,13 @@ export function CategoryTiles({
             </div>
           ))}
         </div>
-      ) : categories.length === 0 ? (
+      ) : visibleCategories.length === 0 ? (
         <div className="rounded-xl border border-neutral-200 bg-white p-6 text-center text-sm text-neutral-500">
           No categories available yet.
         </div>
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {categories.map((cat) => (
+          {visibleCategories.map((cat) => (
             <Link
               key={cat.id}
               href={`/articles?category=${encodeURIComponent(cat.slug)}`}

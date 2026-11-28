@@ -62,13 +62,30 @@ export interface PublicChatAction {
   href: string;
 }
 
+export interface StructuredStep {
+  title: string;
+  detail: string;
+  href?: string | null;
+}
+
+export type AnswerKind = "answer" | "workflow" | "list" | "summary" | "refusal";
+
 export interface PublicAskResponse {
   answer: string;
   sufficient_context: boolean;
   ai_generated: boolean;
   intent?: string;
+  kind?: AnswerKind;
+  headline?: string;
+  flow?: string[];
+  steps?: StructuredStep[];
+  points?: string[];
+  body?: string;
+  tip?: string | null;
   sources: { title: string; slug: string; excerpt: string }[];
   actions?: PublicChatAction[];
   suggestions?: string[];
   article_title?: string | null;
+  trace_id?: string | null;
+  error_code?: string | null;
 }

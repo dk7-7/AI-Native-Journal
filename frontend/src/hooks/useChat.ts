@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useMutation } from "@tanstack/react-query";
 import { knowledgeApi, publicApi } from "@/lib/api-client";
 import { useAuth } from "@/lib/auth";
-import type { PublicChatAction } from "@/types/public";
+import type { AnswerKind, PublicChatAction, StructuredStep } from "@/types/public";
 
 export interface ChatCitation {
   title: string;
@@ -19,6 +19,13 @@ export interface ChatMessageItem {
   role: "user" | "assistant";
   content: string;
   intent?: string;
+  kind?: AnswerKind;
+  headline?: string;
+  flow?: string[];
+  steps?: StructuredStep[];
+  points?: string[];
+  body?: string;
+  tip?: string | null;
   sufficientContext?: boolean;
   citations?: ChatCitation[];
   actions?: PublicChatAction[];
@@ -126,22 +133,76 @@ export function useChat() {
         role: m.role,
         content: m.content,
       }));
-
-      const res = await publicApi.chat({
+      const payload = {
         message: text,
         history,
         article_slug: articleSlug && scopeToArticle ? articleSlug : undefined,
         role: currentRole,
         current_route: pathname,
-      });
+      };
+      const streamMsgId = `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      let streamedText = "";
+      let metaResult: Awaited<ReturnType<typeof publicApi.chat>> | null = null;
+
+      try {
+        await publicApi.chatStream(payload, {
+          onToken: (tok) => {
+            streamedText += tok;
+            setMessages((prev) => {
+              const exists = prev.some((m) => m.id === streamMsgId);
+              if (!exists) {
+                return [
+                  ...prev,
+                  {
+                    id: streamMsgId,
+                    role: "assistant",
+                    content: streamedText,
+                    createdAt: Date.now(),
+                  },
+                ];
+              }
+              return prev.map((m) =>
+                m.id === streamMsgId ? { ...m, content: streamedText } : m
+              );
+            });
+          },
+          onMeta: (meta) => {
+            metaResult = meta;
+          },
+        });
+      } catch (sseErr: unknown) {
+        const status = (sseErr as { response?: { status?: number } })?.response?.status;
+        if (status === 429) throw sseErr;
+        // Fallback to non-streaming JSON
+        metaResult = await publicApi.chat(payload);
+        streamedText = metaResult.answer;
+      }
+
+      const res = metaResult || {
+        answer: streamedText,
+        intent: "article_qa",
+        sufficient_context: true,
+        ai_generated: true,
+        sources: [],
+        actions: [],
+        suggestions: [],
+      };
       return {
-        answer: res.answer,
+        streamMsgId,
+        answer: streamedText || res.answer,
         intent: res.intent,
+        kind: res.kind,
+        headline: res.headline,
+        flow: res.flow || [],
+        steps: res.steps || [],
+        points: res.points || [],
+        body: res.body || "",
+        tip: res.tip ?? null,
         sufficientContext: res.sufficient_context,
         actions: res.actions || [],
         suggestions: res.suggestions || [],
         articleTitle: res.article_title || null,
-        citations: res.sources.map((s) => ({
+        citations: (res.sources || []).map((s) => ({
           title: s.title,
           slug: s.slug || undefined,
           excerpt: s.excerpt,
@@ -154,20 +215,31 @@ export function useChat() {
       if (data.articleTitle) {
         setArticleTitle(data.articleTitle);
       }
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `assistant-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      setMessages((prev) => {
+        const exists = prev.some((m) => m.id === data.streamMsgId);
+        const finalMsg: ChatMessageItem = {
+          id: data.streamMsgId,
           role: "assistant",
           content: data.answer,
           intent: data.intent,
+          kind: data.kind,
+          headline: data.headline,
+          flow: data.flow,
+          steps: data.steps,
+          points: data.points,
+          body: data.body,
+          tip: data.tip,
           sufficientContext: data.sufficientContext,
           citations: data.citations,
           actions: data.actions,
           suggestions: data.suggestions,
           createdAt: Date.now(),
-        },
-      ]);
+        };
+        if (exists) {
+          return prev.map((m) => (m.id === data.streamMsgId ? finalMsg : m));
+        }
+        return [...prev, finalMsg];
+      });
     },
     onError: (err: unknown) => {
       const status = (err as { response?: { status?: number } })?.response?.status;

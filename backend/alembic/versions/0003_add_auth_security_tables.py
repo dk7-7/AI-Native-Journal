@@ -16,6 +16,8 @@ depends_on = None
 
 
 def upgrade() -> None:
+    if sa.inspect(op.get_bind()).has_table("refresh_tokens"):
+        return
     op.add_column(
         "users",
         sa.Column(

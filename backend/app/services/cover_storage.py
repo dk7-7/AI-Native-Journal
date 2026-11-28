@@ -104,12 +104,12 @@ class SupabaseCoverStorage(StorageBackend):
 
 def get_cover_storage() -> StorageBackend:
     settings = get_settings()
-    mode = (settings.COVER_STORAGE_BACKEND or "local").lower()
-    use_supabase = (
-        mode == "supabase"
-        or (mode == "auto" and bool(settings.SUPABASE_URL and settings.SUPABASE_SECRET_KEY))
-    )
-    if use_supabase and settings.SUPABASE_URL and settings.SUPABASE_SECRET_KEY:
+    mode = (settings.COVER_STORAGE_BACKEND or settings.effective_storage_backend).lower()
+    if settings.is_production and mode != "supabase":
+        raise RuntimeError("COVER_STORAGE_BACKEND must be 'supabase' in production.")
+    if mode == "supabase":
+        if not settings.SUPABASE_URL or not settings.SUPABASE_SECRET_KEY:
+            raise RuntimeError("SUPABASE_URL and SUPABASE_SECRET_KEY are required for supabase cover storage.")
         return SupabaseCoverStorage(
             supabase_url=settings.SUPABASE_URL,
             secret_key=settings.SUPABASE_SECRET_KEY,

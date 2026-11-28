@@ -99,6 +99,45 @@ class ApprovalService:
             entity_id=content.id,
             actor_id=reviewer.id,
         )
+        if getattr(content, "publish_when_approved", False):
+            from datetime import timedelta
+            import uuid as _uuid
+            from sqlalchemy import select
+            from app.agents.tools.cms_tools import compute_content_snapshot_hash
+            from app.db.models.agent_run import AgentPendingAction, AgentRun
+
+            latest_run = (
+                await self.db.execute(
+                    select(AgentRun)
+                    .where(AgentRun.user_id == content.author_id)
+                    .order_by(AgentRun.created_at.desc())
+                    .limit(1)
+                )
+            ).scalar_one_or_none()
+            if latest_run:
+                pending_pub = AgentPendingAction(
+                    id=str(_uuid.uuid4()),
+                    run_id=latest_run.id,
+                    user_id=content.author_id,
+                    action="publish",
+                    content_id=content.id,
+                    content_title=content.title,
+                    content_snapshot_hash=compute_content_snapshot_hash(content),
+                    publish_when_approved=False,
+                    status="awaiting_confirmation",
+                    expires_at=now + timedelta(minutes=15),
+                )
+                self.db.add(pending_pub)
+                await self.db.flush()
+                await NotificationService(self.db).notify(
+                    [content.author_id],
+                    "article_approved_publish_ready",
+                    {"title": content.title, "action_id": pending_pub.id},
+                    link=f"/agents?action_id={pending_pub.id}",
+                    entity_type="agent_pending_action",
+                    entity_id=pending_pub.id,
+                    actor_id=reviewer.id,
+                )
         await self.db.commit()
         return ApprovalOut(
             id=approval.id,

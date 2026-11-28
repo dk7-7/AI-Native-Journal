@@ -5,6 +5,7 @@ NOTIFICATION_CATEGORIES = ("review", "publishing", "account", "documents")
 EVENT_TO_CATEGORY: Dict[str, str] = {
     "article_submitted": "review",
     "article_approved": "publishing",
+    "article_approved_publish_ready": "publishing",
     "article_rejected": "publishing",
     "article_published": "publishing",
     "article_unpublished": "publishing",
@@ -59,6 +60,11 @@ def render_notification(event_type: str, ctx: Dict[str, Any]) -> Tuple[str, str]
         return (
             "Article approved",
             f"Your article {title} was approved. You can publish it now.",
+        )
+    if event_type == "article_approved_publish_ready":
+        return (
+            "Approved. Publish now?",
+            f"Your article {title} was approved by an editor. Confirm to publish it live.",
         )
     if event_type == "article_rejected":
         note = f" Reason: {reason}" if reason else ""

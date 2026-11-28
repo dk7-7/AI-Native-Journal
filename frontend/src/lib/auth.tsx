@@ -27,6 +27,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const isLoggingOut = useRef(false);
+  const previousAgentScope = useRef<string | null>(null);
   const router = useRouter();
   const queryClient = useQueryClient();
 
@@ -46,6 +47,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       })
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    const scope = user ? `${user.id}:${user.role}` : null;
+    if (previousAgentScope.current !== scope) {
+      queryClient.removeQueries({
+        predicate: (query) =>
+          typeof query.queryKey[0] === "string" &&
+          (query.queryKey[0].startsWith("agent-") ||
+            query.queryKey[0].startsWith("agents-") ||
+            query.queryKey[0].startsWith("admin-agent") ||
+            query.queryKey[0].startsWith("admin-assistant-")),
+      });
+      previousAgentScope.current = scope;
+    }
+  }, [queryClient, user?.id, user?.role]);
 
   const login = async (email: string, password: string) => {
     isLoggingOut.current = false;

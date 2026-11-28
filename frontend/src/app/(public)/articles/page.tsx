@@ -1,12 +1,67 @@
 import React from "react";
+import type { Metadata } from "next";
 import {
   fetchPublicArticles,
   fetchPublicCategories,
   fetchPublicTags,
 } from "@/lib/public-server";
 import { ArticlesBrowserClient } from "@/components/public/ArticlesBrowserClient";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SITE_NAME,
+  truncateDescription,
+} from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const q = typeof sp.q === "string" ? sp.q.trim() : "";
+  const category = typeof sp.category === "string" ? sp.category.trim() : "";
+  const tag = typeof sp.tag === "string" ? sp.tag.trim() : "";
+  const title = q
+    ? `Articles matching "${q}"`
+    : category
+    ? `${category} Articles`
+    : tag
+    ? `#${tag} Articles`
+    : "All Published Articles";
+  const description = truncateDescription(
+    q
+      ? `Browse published articles in AI-Native Journal matching "${q}".`
+      : category
+      ? `Explore editor-reviewed articles in the ${category} category on AI-Native Journal.`
+      : tag
+      ? `Explore published articles tagged #${tag} on AI-Native Journal.`
+      : "Browse all editor-reviewed articles published on AI-Native Journal by category, tag, or semantic relevance.",
+    155
+  );
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/articles",
+    },
+    openGraph: {
+      title: `${title} | ${DEFAULT_SITE_NAME}`,
+      description,
+      url: "/articles",
+      type: "website",
+      siteName: DEFAULT_SITE_NAME,
+      images: [{ url: DEFAULT_OG_IMAGE, width: 512, height: 512, alt: DEFAULT_SITE_NAME }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${DEFAULT_SITE_NAME}`,
+      description,
+      images: [DEFAULT_OG_IMAGE],
+    },
+  };
+}
 
 function resolveFromDate(preset: string): string | undefined {
   if (!preset || preset === "any") return undefined;

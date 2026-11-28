@@ -3,9 +3,12 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import ReactMarkdown from "react-markdown";
+import remarkBreaks from "remark-breaks";
 import { ArrowRight, Check, Copy, ThumbsDown, ThumbsUp } from "lucide-react";
 import type { ChatCitation, ChatMessageItem } from "@/hooks/useChat";
 import { CitationChips } from "@/components/chat/CitationChips";
+import { StructuredAnswer } from "@/components/chat/StructuredAnswer";
 
 function formatRelativeTime(ts: number): string {
   const diffSec = Math.max(0, Math.floor((Date.now() - ts) / 1000));
@@ -233,7 +236,45 @@ export const ChatMessage = React.memo(function ChatMessage({
       onClick={() => setShowMeta((v) => !v)}
     >
       <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-[#f5f5f5] px-3.5 py-2.5 text-[14px] leading-[1.55] text-neutral-900">
-        <SafeMarkdown content={message.content} citations={message.citations} />
+        {message.headline ? (
+          <StructuredAnswer data={message} />
+        ) : (
+          <div className="space-y-1.5 text-[13.5px] leading-[1.5] text-neutral-900">
+            <ReactMarkdown
+              remarkPlugins={[remarkBreaks]}
+              components={{
+                p: ({ children }) => <p className="leading-[1.55]">{children}</p>,
+                ul: ({ children }) => (
+                  <ul className="list-disc space-y-1 pl-4 text-[13px]">{children}</ul>
+                ),
+                ol: ({ children }) => (
+                  <ol className="list-decimal space-y-1 pl-4 text-[13px]">{children}</ol>
+                ),
+                li: ({ children }) => <li className="leading-[1.45]">{children}</li>,
+                a: ({ href, children }) =>
+                  href && href.startsWith("/") ? (
+                    <Link
+                      href={href}
+                      className="underline decoration-brand-400 underline-offset-2 hover:text-brand-700"
+                    >
+                      {children}
+                    </Link>
+                  ) : (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline decoration-brand-400 underline-offset-2 hover:text-brand-700"
+                    >
+                      {children}
+                    </a>
+                  ),
+              }}
+            >
+              {message.content}
+            </ReactMarkdown>
+          </div>
+        )}
       </div>
 
       {/* Citation chips only when sufficientContext is true and sources exist */}

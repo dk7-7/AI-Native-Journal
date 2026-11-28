@@ -3,6 +3,7 @@ import uuid
 from datetime import datetime, timezone
 from typing import List, Optional
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import JSON, Boolean, DateTime, Enum, ForeignKey, Index, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -47,13 +48,16 @@ class Content(Base):
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     created_by_agent: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    publish_when_approved: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     view_count: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     read_time_minutes: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     content_version: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     content_hash: Mapped[str] = mapped_column(String(64), default="", nullable=False)
     ai_summary_bullets: Mapped[Optional[List[str]]] = mapped_column(JSON, nullable=True)
-    embedding: Mapped[Optional[List[float]]] = mapped_column(JSON, nullable=True)
+    embedding: Mapped[Optional[List[float]]] = mapped_column(
+        JSON().with_variant(Vector(768), "postgresql"), nullable=True
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=lambda: datetime.now(timezone.utc), nullable=False
     )

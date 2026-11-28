@@ -12,8 +12,12 @@ from app.db.session import async_session_factory, engine
 async def seed_admin_if_missing() -> User:
     settings = get_settings()
     async with async_session_factory() as db:
-        res = await db.execute(select(User).where(User.role == UserRole.ADMIN))
-        admin = res.scalar_one_or_none()
+        res = await db.execute(
+            select(User).where(
+                (User.email == settings.ADMIN_EMAIL) | (User.role == UserRole.ADMIN)
+            )
+        )
+        admin = res.scalars().first()
         if admin:
             return admin
 

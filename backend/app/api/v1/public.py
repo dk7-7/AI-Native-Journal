@@ -1,9 +1,10 @@
 from datetime import datetime
+import json
 import re
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
-from fastapi.responses import Response
+from fastapi.responses import Response, StreamingResponse
 from slowapi import Limiter
 from slowapi.util import get_remote_address
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -106,6 +107,17 @@ async def ask_library(
     return await PublicService(db).ask_library(payload.question)
 
 
+def _sse_stream(async_gen):
+    async def _gen():
+        async for evt in async_gen:
+            yield f"data: {json.dumps(evt)}\n\n"
+    return StreamingResponse(
+        _gen(),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
 @router.post("/articles/{slug}/ask", response_model=PublicAskResponse)
 @limiter.limit("20/minute")
 async def ask_single_article(
@@ -114,7 +126,20 @@ async def ask_single_article(
     payload: PublicAskRequest,
     db: AsyncSession = Depends(get_db),
 ):
+    if "text/event-stream" in request.headers.get("accept", "").lower():
+        return _sse_stream(PublicService(db).stream_ask_article(slug, payload.question))
     return await PublicService(db).ask_article(slug, payload.question)
+
+
+@router.post("/articles/{slug}/ask/stream")
+@limiter.limit("20/minute")
+async def ask_single_article_stream(
+    request: Request,
+    slug: str,
+    payload: PublicAskRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    return _sse_stream(PublicService(db).stream_ask_article(slug, payload.question))
 
 
 @router.post("/chat", response_model=PublicAskResponse)
@@ -124,12 +149,40 @@ async def public_chat(
     payload: PublicChatRequest,
     db: AsyncSession = Depends(get_db),
 ):
+    if "text/event-stream" in request.headers.get("accept", "").lower():
+        return _sse_stream(
+            PublicService(db).stream_chat(
+                message=payload.message,
+                history=payload.history,
+                article_slug=payload.article_slug,
+                role=payload.role,
+                current_route=payload.current_route,
+            )
+        )
     return await PublicService(db).chat(
         message=payload.message,
         history=payload.history,
         article_slug=payload.article_slug,
         role=payload.role,
         current_route=payload.current_route,
+    )
+
+
+@router.post("/chat/stream")
+@limiter.limit("10/minute")
+async def public_chat_stream(
+    request: Request,
+    payload: PublicChatRequest,
+    db: AsyncSession = Depends(get_db),
+):
+    return _sse_stream(
+        PublicService(db).stream_chat(
+            message=payload.message,
+            history=payload.history,
+            article_slug=payload.article_slug,
+            role=payload.role,
+            current_route=payload.current_route,
+        )
     )
 
 
@@ -176,9 +229,10 @@ _COVER_FILENAME_RE = re.compile(r"^[0-9a-f]{32}-(?:1600|800|400)\.webp$")
 
 @router.get("/covers/{filename}")
 async def serve_cover_image(filename: str):
-    if not _COVER_FILENAME_RE.match(filename):
+    settings = get_settings()
+    if settings.is_production or not _COVER_FILENAME_RE.match(filename):
         raise HTTPException(status_code=404, detail="Cover image not found")
-    covers_dir = get_settings().upload_path / "covers"
+    covers_dir = settings.upload_path / "covers"
     path = (covers_dir / filename).resolve()
     if not str(path).startswith(str(covers_dir.resolve())) or not path.is_file():
         raise HTTPException(status_code=404, detail="Cover image not found")

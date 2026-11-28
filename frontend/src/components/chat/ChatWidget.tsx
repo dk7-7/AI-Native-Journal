@@ -33,7 +33,7 @@ const ChatPanel = dynamic(() => import("@/components/chat/ChatPanel"), {
   loading: () => <ChatPanelSkeleton />,
 });
 
-export const HIDDEN_ROUTES = ["/login", "/register", "/knowledge", "/content/"];
+export const HIDDEN_ROUTES: string[] = ["/agents", "/ai-agents"];
 
 export function ChatWidget() {
   const pathname = usePathname() || "/";

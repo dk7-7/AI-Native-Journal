@@ -20,3 +20,4 @@ Important rules:
 - A cover image is optional, but if one is attached, **alt text** is required before you can publish.
 - Unpublishing or deleting an article removes it from public search and library Q&A.
 - Only **editors** (or admins) can approve articles; authors cannot approve their own work.
+- **AI Agents:** When you explicitly ask an agent on [/agents](/agents) to submit or publish, it creates a confirmation-gated pending action (never publishing without editor approval and your explicit confirmation).

@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models.category import Category
@@ -11,7 +11,12 @@ class CategoryRepository:
         self.db = db
 
     async def list_all(self) -> List[Category]:
-        res = await self.db.execute(select(Category).order_by(Category.name.asc()))
+        res = await self.db.execute(
+            select(Category).order_by(
+                case((Category.slug == "others", 1), else_=0),
+                Category.name.asc(),
+            )
+        )
         return list(res.scalars().all())
 
     async def get_by_id(self, category_id: str) -> Optional[Category]:

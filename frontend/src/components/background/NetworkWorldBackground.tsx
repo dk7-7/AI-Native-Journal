@@ -102,10 +102,10 @@ export function NetworkWorldBackground({
     }
     if (variant === "workspace") {
       return {
-        globeOpacity: "opacity-[0.12]",
-        topGlowOpacity: "opacity-20",
-        bottomGlowOpacity: "opacity-15",
-        dotsOpacity: "opacity-20",
+        globeOpacity: "opacity-[0.035]",
+        topGlowOpacity: "opacity-[0.04]",
+        bottomGlowOpacity: "opacity-[0.04]",
+        dotsOpacity: "opacity-[0.04]",
       };
     }
     return {

@@ -24,6 +24,62 @@ export function getStoredToken(): string | null {
   return localStorage.getItem("aicms_token");
 }
 
+export interface SseCallbacks<TMeta = Record<string, unknown>> {
+  onToken: (text: string) => void;
+  onMeta: (meta: TMeta) => void;
+}
+
+export async function postSseStream<TMeta = Record<string, unknown>>(
+  path: string,
+  body: unknown,
+  callbacks: SseCallbacks<TMeta>,
+  withAuth = false
+): Promise<void> {
+  const headers: Record<string, string> = {
+    "Content-Type": "application/json",
+    Accept: "text/event-stream",
+  };
+  if (withAuth) {
+    const token = getStoredToken();
+    if (token) headers.Authorization = `Bearer ${token}`;
+  }
+  const resp = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers,
+    body: JSON.stringify(body),
+  });
+  if (!resp.ok || !resp.body) {
+    const err = new Error(`SSE request failed (${resp.status})`) as Error & {
+      response?: { status?: number };
+    };
+    err.response = { status: resp.status };
+    throw err;
+  }
+  const reader = resp.body.getReader();
+  const decoder = new TextDecoder();
+  let buffer = "";
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n\n");
+    buffer = lines.pop() ?? "";
+    for (const block of lines) {
+      for (const line of block.split("\n")) {
+        if (!line.startsWith("data: ")) continue;
+        const payload = line.slice(6).trim();
+        if (!payload) continue;
+        const evt = JSON.parse(payload);
+        if (evt.type === "token" && typeof evt.text === "string") {
+          callbacks.onToken(evt.text);
+        } else if (evt.type === "meta") {
+          callbacks.onMeta(evt as TMeta);
+        }
+      }
+    }
+  }
+}
+
 export const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
@@ -298,6 +354,18 @@ export const publicApi = {
     });
     return data;
   },
+  chatStream: async (
+    payload: {
+      message: string;
+      history?: { role: "user" | "assistant"; content: string }[];
+      article_slug?: string;
+      role?: "visitor" | "user" | "editor" | "admin";
+      current_route?: string;
+    },
+    callbacks: SseCallbacks<PublicAskResponse>
+  ) => {
+    await postSseStream<PublicAskResponse>("/public/chat/stream", payload, callbacks, false);
+  },
   recordView: async (slug: string) => {
     const { data } = await api.post<{ slug: string; view_count: number }>(
       `/public/articles/${encodeURIComponent(slug)}/view`
@@ -377,6 +445,21 @@ export const knowledgeApi = {
     );
     return data;
   },
+  askStream: async (
+    payload: {
+      question: string;
+      document_ids?: string[];
+      history?: { role: "user" | "assistant"; content: string }[];
+    },
+    callbacks: SseCallbacks<import("@/types").KnowledgeAskResponse>
+  ) => {
+    await postSseStream<import("@/types").KnowledgeAskResponse>(
+      "/knowledge/ask/stream",
+      payload,
+      callbacks,
+      true
+    );
+  },
   history: async () => {
     const { data } = await api.get<import("@/types").QAHistoryItem[]>(
       "/knowledge/history"
@@ -450,6 +533,344 @@ export const notificationsApi = {
     const { data } = await api.put<
       import("@/types/notification").NotificationPreferencesResponse
     >("/notifications/preferences", payload);
+    return data;
+  },
+};
+
+export const mediaApi = {
+  list: async (params?: { kind?: string; category?: string; tag?: string }) => {
+    const { data } = await api.get<{
+      items: import("@/types").MediaAsset[];
+      total: number;
+    }>("/media", { params });
+    return data;
+  },
+  search: async (params: {
+    q: string;
+    kind?: string;
+    category?: string;
+    tag?: string;
+  }) => {
+    const { data } = await api.get<{
+      items: import("@/types").MediaAsset[];
+      total: number;
+    }>("/media/search", { params });
+    return data;
+  },
+  upload: async (
+    file: File,
+    onProgress?: (pct: number) => void
+  ): Promise<import("@/types").MediaAsset> => {
+    const fd = new FormData();
+    fd.append("file", file);
+    const { data } = await api.post<import("@/types").MediaAsset>("/media", fd, {
+      headers: { "Content-Type": "multipart/form-data" },
+      onUploadProgress: (evt) => {
+        if (evt.total && onProgress) {
+          onProgress(Math.round((evt.loaded / evt.total) * 100));
+        }
+      },
+    });
+    return data;
+  },
+  get: async (id: string) => {
+    const { data } = await api.get<import("@/types").MediaAsset>(`/media/${id}`);
+    return data;
+  },
+  similar: async (id: string) => {
+    const { data } = await api.get<{
+      items: import("@/types").MediaAsset[];
+      total: number;
+    }>(`/media/${id}/similar`);
+    return data;
+  },
+  update: async (
+    id: string,
+    payload: {
+      ai_description?: string;
+      ai_category?: string;
+      ai_tags?: string[];
+      ai_objects?: string[];
+      visual_context?: string;
+      alt_text?: string;
+      ocr_text?: string;
+    }
+  ) => {
+    const { data } = await api.patch<import("@/types").MediaAsset>(
+      `/media/${id}`,
+      payload
+    );
+    return data;
+  },
+  reanalyze: async (id: string) => {
+    const { data } = await api.post<import("@/types").MediaAsset>(
+      `/media/${id}/reanalyze`
+    );
+    return data;
+  },
+  reanalyzeFlagged: async () => {
+    const { data } = await api.post<{ queued: number; media_ids: string[] }>(
+      "/media/reanalyze-flagged"
+    );
+    return data;
+  },
+  useAsCover: async (id: string, contentId: string, altText?: string) => {
+    const { data } = await api.post<{
+      content_id: string;
+      cover_image_url: string;
+    }>(`/media/${id}/use-as-cover`, {
+      content_id: contentId,
+      alt_text: altText,
+    });
+    return data;
+  },
+  remove: async (id: string) => {
+    await api.delete(`/media/${id}`);
+  },
+  fetchBlobUrl: async (path: string): Promise<string> => {
+    const cleanPath = path.replace(/^\/api\/v1/, "");
+    const { data } = await api.get<Blob>(cleanPath, { responseType: "blob" });
+    return URL.createObjectURL(data);
+  },
+};
+
+export const agentsApi = {
+  listAgents: async () => {
+    const { data } = await api.get<import("@/types").AgentDescriptor[]>(
+      "/agents"
+    );
+    return data;
+  },
+  submitRun: async (task: string, agent_name?: string, media_ids?: string[]) => {
+    const { data } = await api.post<import("@/types").AgentRun>("/agents/runs", {
+      task,
+      agent_name: agent_name || undefined,
+      media_ids: media_ids && media_ids.length > 0 ? media_ids : undefined,
+    });
+    return data;
+  },
+  listRuns: async (params?: { status?: string; agent_name?: string; limit?: number; conversation_id?: string }) => {
+    const { data } = await api.get<{
+      items: import("@/types").AgentRun[];
+      total: number;
+    }>("/agents/runs", { params });
+    return data;
+  },
+  latestRun: async () => {
+    const { data } = await api.get<{
+      items: import("@/types").AgentRun[];
+      total: number;
+    }>("/agents/runs", { params: { limit: 1 } });
+    return data.items[0] ?? null;
+  },
+  getRun: async (id: string) => {
+    const { data } = await api.get<import("@/types").AgentRun>(
+      `/agents/runs/${id}`
+    );
+    return data;
+  },
+  cancelRun: async (id: string) => {
+    const { data } = await api.post<import("@/types").AgentRun>(
+      `/agents/runs/${id}/cancel`
+    );
+    return data;
+  },
+  retryRun: async (id: string, media_ids?: string[]) => {
+    const { data } = await api.post<import("@/types").AgentRun>(
+      `/agents/runs/${id}/retry`,
+      media_ids && media_ids.length > 0 ? { media_ids } : undefined
+    );
+    return data;
+  },
+  confirmAction: async (actionId: string) => {
+    const { data } = await api.post<import("@/types").AgentPendingAction>(
+      `/agents/actions/${actionId}/confirm`
+    );
+    return data;
+  },
+  cancelAction: async (actionId: string) => {
+    const { data } = await api.post<import("@/types").AgentPendingAction>(
+      `/agents/actions/${actionId}/cancel`
+    );
+    return data;
+  },
+  activityStatus: async () => {
+    const { data } = await api.get<import("@/types").AIActivityStatus>(
+      "/agents/activity-status"
+    );
+    return data;
+  },
+  monitoring: async () => {
+    const { data } = await api.get<{
+      total_agent_runs: number;
+      total_qa_queries: number;
+      blocked_runs_count?: number;
+      error_rates_by_agent: Record<string, number>;
+      failed_runs: Array<{
+        id: string;
+        agent_name: string;
+        task: string;
+        error: string;
+        trace_id: string;
+        created_at: string;
+      }>;
+      latency_p50_ms: number;
+      latency_p95_ms: number;
+    }>("/agents/monitoring");
+    return data;
+  },
+  budget: async () => {
+    const { data } = await api.get<{
+      used_tokens: number;
+      daily_limit: number;
+      remaining_tokens: number;
+      resets_at: string;
+    }>("/agents/budget");
+    return data;
+  },
+  usage: async (days = 30) => {
+    const { data } = await api.get<{
+      total_calls: number;
+      total_tokens: number;
+      total_cached_tokens: number;
+      total_cost_usd: number;
+      monthly_budget_usd: number;
+      retry_count: number;
+      fallback_count: number;
+      by_feature: Record<
+        string,
+        {
+          calls: number;
+          tokens: number;
+          cost_usd: number;
+        }
+      >;
+      by_model: Record<
+        string,
+        {
+          calls: number;
+          tokens: number;
+          cost_usd: number;
+        }
+      >;
+      by_day: Record<
+        string,
+        {
+          calls: number;
+          tokens: number;
+          cost_usd: number;
+        }
+      >;
+      top_users: Array<{
+        user_id: string;
+        tokens: number;
+        cost_usd: number;
+      }>;
+      most_expensive_requests: Array<{
+        id: string;
+        feature: string;
+        model: string;
+        tokens: number;
+        cost_usd: number;
+        created_at: string;
+      }>;
+    }>("/agents/usage", { params: { days } });
+    return data;
+  },
+};
+
+export const adminAgentsApi = {
+  listRuns: async (params?: {
+    user_id?: string;
+    status?: string;
+    agent?: string;
+    page?: number;
+    size?: number;
+  }) => {
+    const { data } = await api.get<{
+      items: import("@/types").AdminAgentRunItem[];
+      total: number;
+      page: number;
+      size: number;
+    }>("/admin/agents/runs", { params });
+    return data;
+  },
+  getRun: async (id: string) => {
+    const { data } = await api.get<import("@/types").AdminAgentRunDetail>(
+      `/admin/agents/runs/${id}`
+    );
+    return data;
+  },
+  monitoring: async () => {
+    const { data } = await api.get<{
+      total_agent_runs: number;
+      total_qa_queries: number;
+      blocked_runs_count?: number;
+      error_rates_by_agent: Record<string, number>;
+      failed_runs: Array<{
+        id: string;
+        agent_name: string;
+        task: string;
+        error: string;
+        trace_id: string;
+        created_at: string;
+      }>;
+      latency_p50_ms: number;
+      latency_p95_ms: number;
+    }>("/admin/agents/monitoring");
+    return data;
+  },
+  usage: async () => {
+    const { data } = await api.get<{
+      total_calls: number;
+      total_tokens: number;
+      total_cached_tokens: number;
+      total_cost_usd: number;
+      monthly_budget_usd: number;
+      retry_count: number;
+      fallback_count: number;
+      by_feature: Record<string, { calls: number; tokens: number; cost_usd: number }>;
+      by_model: Record<string, { calls: number; tokens: number; cost_usd: number }>;
+      by_day: Record<string, { calls: number; tokens: number; cost_usd: number }>;
+      top_users: Array<{ user_id: string; tokens: number; cost_usd: number }>;
+      most_expensive_requests: Array<{
+        id: string;
+        feature: string;
+        model: string;
+        tokens: number;
+        cost_usd: number;
+        created_at: string;
+      }>;
+    }>("/admin/agents/usage");
+    return data;
+  },
+};
+
+export const adminAssistantApi = {
+  chat: async (message: string, conversationId?: string) => {
+    const { data } = await api.post<import("@/types").AgentRun>("/admin/assistant/chat", {
+      message,
+      conversation_id: conversationId ?? null,
+    });
+    return data;
+  },
+  history: async (limit = 50) => {
+    const { data } = await api.get<{
+      items: import("@/types").AgentRun[];
+      total: number;
+    }>("/admin/assistant/history", { params: { limit } });
+    return data;
+  },
+  confirmAction: async (actionId: string) => {
+    const { data } = await api.post<import("@/types").AgentPendingAction>(
+      `/admin/assistant/actions/${actionId}/confirm`
+    );
+    return data;
+  },
+  cancelAction: async (actionId: string) => {
+    const { data } = await api.post<import("@/types").AgentPendingAction>(
+      `/admin/assistant/actions/${actionId}/cancel`
+    );
     return data;
   },
 };

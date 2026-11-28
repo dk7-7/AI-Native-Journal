@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CheckCircle2,
@@ -26,6 +27,7 @@ export default function ContentListPage() {
   } | null>(null);
   const { canEdit, isUser, isAdmin } = useAuth();
   const queryClient = useQueryClient();
+  const router = useRouter();
 
   const extractErr = (err: unknown, fallback: string) => {
     const data = (
@@ -209,8 +211,17 @@ export default function ContentListPage() {
                 </td>
               </tr>
             ) : (
-              data?.items.map((item) => (
-                <tr key={item.id} className="hover:bg-neutral-50/60 transition">
+              data?.items.map((item) => {
+                const targetHref =
+                  item.status === "published" && item.slug
+                    ? `/articles/${item.slug}`
+                    : `/content/${item.id}`;
+                return (
+                <tr
+                  key={item.id}
+                  onClick={() => router.push(targetHref)}
+                  className="cursor-pointer hover:bg-neutral-50/60 transition"
+                >
                   <td className="px-5 py-4">
                     <div className="flex items-center gap-3">
                       <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg border border-neutral-100">
@@ -257,7 +268,10 @@ export default function ContentListPage() {
                   <td className="px-5 py-4 text-xs text-neutral-500">
                     {new Date(item.updated_at).toLocaleDateString()}
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td
+                    className="px-5 py-4 text-right"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     <div className="inline-flex items-center gap-1.5">
                       {isUser && item.status === "draft" && (
                         <button
@@ -322,7 +336,8 @@ export default function ContentListPage() {
                     </div>
                   </td>
                 </tr>
-              ))
+                );
+              })
             )}
           </tbody>
         </table>

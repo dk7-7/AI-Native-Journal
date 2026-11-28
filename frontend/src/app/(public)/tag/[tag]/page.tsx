@@ -1,9 +1,51 @@
 import React from "react";
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArticleCard } from "@/components/public/ArticleCard";
 import { fetchPublicArticles } from "@/lib/public-server";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SITE_NAME,
+  truncateDescription,
+} from "@/lib/seo";
 
-export const dynamic = "force-dynamic";
+export const revalidate = 60;
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ tag: string }>;
+}): Promise<Metadata> {
+  const { tag } = await params;
+  const decodedTag = decodeURIComponent(tag);
+  const canonicalPath = `/tag/${encodeURIComponent(decodedTag)}`;
+  const description = truncateDescription(
+    `Explore published articles tagged #${decodedTag} on ${DEFAULT_SITE_NAME}.`,
+    155
+  );
+
+  return {
+    title: `#${decodedTag}`,
+    description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title: `#${decodedTag} | ${DEFAULT_SITE_NAME}`,
+      description,
+      url: canonicalPath,
+      type: "website",
+      siteName: DEFAULT_SITE_NAME,
+      images: [{ url: DEFAULT_OG_IMAGE, width: 512, height: 512, alt: `#${decodedTag}` }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `#${decodedTag} | ${DEFAULT_SITE_NAME}`,
+      description,
+      images: [DEFAULT_OG_IMAGE],
+    },
+  };
+}
 
 export default async function TagPage({
   params,

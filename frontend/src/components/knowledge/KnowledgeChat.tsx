@@ -12,7 +12,7 @@ import {
   RotateCcw,
   ArrowDown,
 } from "lucide-react";
-import { knowledgeApi } from "@/lib/api-client";
+import { agentsApi, knowledgeApi } from "@/lib/api-client";
 import type { KnowledgeDocument, KnowledgeSource } from "@/types";
 
 interface ChatMessage {
@@ -40,8 +40,22 @@ export function KnowledgeChat({
   const [loading, setLoading] = useState(false);
   const [feedbackError, setFeedbackError] = useState<string | null>(null);
   const [isScrolledUp, setIsScrolledUp] = useState(false);
+  const [budgetInfo, setBudgetInfo] = useState<{ remaining_tokens: number; daily_limit: number } | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    let active = true;
+    agentsApi
+      .budget()
+      .then((b) => {
+        if (active) setBudgetInfo(b);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [messages.length]);
 
   const scrollToLatest = useCallback((behavior: ScrollBehavior = "smooth") => {
     messagesEndRef.current?.scrollIntoView({ behavior });
@@ -82,28 +96,62 @@ export function KnowledgeChat({
     setFeedbackError(null);
 
     try {
-      const res = await knowledgeApi.ask({
+      const payload = {
         question: q,
         document_ids:
           selectedDocuments.length > 0
             ? selectedDocuments.map((d) => d.id)
             : undefined,
         history: historyPayload,
-      });
+      };
+      const streamId = `a-${Date.now()}`;
+      let streamedText = "";
+      let metaRes: Awaited<ReturnType<typeof knowledgeApi.ask>> | null = null;
 
       setInput("");
-      setMessages((prev) => [
-        ...prev,
-        {
-          id: `a-${Date.now()}`,
+      try {
+        await knowledgeApi.askStream(payload, {
+          onToken: (tok) => {
+            streamedText += tok;
+            setMessages((prev) => {
+              const exists = prev.some((m) => m.id === streamId);
+              if (!exists) {
+                return [
+                  ...prev,
+                  { id: streamId, role: "assistant", content: streamedText },
+                ];
+              }
+              return prev.map((m) =>
+                m.id === streamId ? { ...m, content: streamedText } : m
+              );
+            });
+          },
+          onMeta: (meta) => {
+            metaRes = meta;
+          },
+        });
+      } catch {
+        metaRes = await knowledgeApi.ask(payload);
+        streamedText = metaRes.answer;
+      }
+
+      const finalRes = metaRes;
+      setMessages((prev) => {
+        const exists = prev.some((m) => m.id === streamId);
+        const msg: ChatMessage = {
+          id: streamId,
           role: "assistant",
-          content: res.answer,
-          qa_id: res.qa_id,
-          sufficient_context: res.sufficient_context,
-          sources: res.sources,
+          content: streamedText || finalRes?.answer || "",
+          qa_id: finalRes?.qa_id,
+          sufficient_context: finalRes?.sufficient_context,
+          sources: finalRes?.sources || [],
           feedback: null,
-        },
-      ]);
+        };
+        if (exists) {
+          return prev.map((m) => (m.id === streamId ? msg : m));
+        }
+        return [...prev, msg];
+      });
     } catch {
       setInput(q);
       setMessages((prev) => [
@@ -323,6 +371,14 @@ export function KnowledgeChat({
       {feedbackError && (
         <div className="border-t border-red-200 bg-red-50 px-4 py-2 text-xs text-red-700">
           {feedbackError}
+        </div>
+      )}
+
+      {budgetInfo && (
+        <div className="flex items-center justify-end border-t border-neutral-100 bg-neutral-50/70 px-4 py-1 text-[11px] text-neutral-500">
+          <span>
+            {budgetInfo.remaining_tokens.toLocaleString()} / {budgetInfo.daily_limit.toLocaleString()} AI tokens left today
+          </span>
         </div>
       )}
 

@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { BookOpen, Loader2, Send, Sparkles } from "lucide-react";
 import { publicApi } from "@/lib/api-client";
+import { RagAnswerView } from "@/components/rag/RagAnswerView";
 import type { PublicAskResponse } from "@/types/public";
 
 export function AskLibraryBox() {

@@ -1,9 +1,61 @@
 import React from "react";
+import type { Metadata } from "next";
 import { ArticleCard } from "@/components/public/ArticleCard";
 import { AskLibraryBox } from "@/components/public/AskLibraryBox";
 import { fetchPublicArticles } from "@/lib/public-server";
+import {
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SITE_NAME,
+  truncateDescription,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<{ q?: string }>;
+}): Promise<Metadata> {
+  const sp = await searchParams;
+  const q = (sp.q || "").trim();
+  const title = q ? `Search: ${q}` : "Search Published Articles";
+  const description = truncateDescription(
+    q
+      ? `Semantic search results for "${q}" across published articles in ${DEFAULT_SITE_NAME}.`
+      : `Search published articles semantically and ask grounded questions in ${DEFAULT_SITE_NAME}.`,
+    155
+  );
+
+  return {
+    title,
+    description,
+    alternates: {
+      canonical: "/search",
+    },
+    ...(q
+      ? {
+          robots: {
+            index: false,
+            follow: false,
+          },
+        }
+      : {}),
+    openGraph: {
+      title: `${title} | ${DEFAULT_SITE_NAME}`,
+      description,
+      url: "/search",
+      type: "website",
+      siteName: DEFAULT_SITE_NAME,
+      images: [{ url: DEFAULT_OG_IMAGE, width: 512, height: 512, alt: DEFAULT_SITE_NAME }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: `${title} | ${DEFAULT_SITE_NAME}`,
+      description,
+      images: [DEFAULT_OG_IMAGE],
+    },
+  };
+}
 
 export default async function SearchPage({
   searchParams,

@@ -12,3 +12,9 @@
 {"question": "Why can't I publish with a cover image?", "expected_intent": "product_help", "expected_keywords": ["alt text", "required"]}
 {"question": "How do I get notified when my article is approved?", "expected_intent": "product_help", "expected_keywords": ["notification", "/settings/notifications"]}
 {"question": "Why didn't I get an email?", "expected_intent": "product_help", "expected_keywords": ["email", "/settings/notifications"]}
+{"question": "Can agents publish for me?", "expected_intent": "product_help", "expected_keywords": ["confirm", "editor", "approved"]}
+{"question": "Why didn't my agent publish?", "expected_intent": "product_help", "expected_keywords": ["confirm", "editor", "approval"]}
+{"question": "Can other users see my agent runs?", "expected_intent": "product_help", "expected_keywords": ["isolated", "only", "admin"]}
+{"question": "What can admins ask the AI agents to do?", "expected_intent": "product_help", "expected_keywords": ["admin", "confirm", "users"]}
+{"question": "Can admins use the writing agents?", "expected_intent": "product_help", "expected_keywords": ["Admin Assistant", "only", "authors", "editors"]}
+{"question": "What does the Others category mean?", "expected_intent": "product_help", "expected_keywords": ["catch-all", "articles", "category"]}

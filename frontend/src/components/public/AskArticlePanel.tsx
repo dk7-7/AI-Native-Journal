@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { Loader2, MessageSquare, Send } from "lucide-react";
 import { publicApi } from "@/lib/api-client";
+import { RagAnswerView } from "@/components/rag/RagAnswerView";
 import type { PublicAskResponse } from "@/types/public";
 
 export function AskArticlePanel({ slug }: { slug: string }) {
@@ -66,7 +67,7 @@ export function AskArticlePanel({ slug }: { slug: string }) {
           <div className="text-[10px] font-medium text-brand-600">
             AI-Generated Answer
           </div>
-          <p className="leading-relaxed text-neutral-700">{res.answer}</p>
+          <RagAnswerView answer={res.answer} className="leading-relaxed text-neutral-700" />
           {res.sources[0]?.excerpt && (
             <div className="pt-2 border-t border-neutral-100 text-[11px] text-neutral-500 italic">
               Cited passage: &ldquo;{res.sources[0].excerpt}&rdquo;

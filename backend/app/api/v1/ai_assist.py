@@ -32,10 +32,17 @@ async def generate_draft(
     current_user: User = Depends(require_roles(UserRole.USER, UserRole.EDITOR, UserRole.ADMIN)),
     db: AsyncSession = Depends(get_db),
 ):
+    category_names = list(
+        (await ContentService(db).list_categories())
+    )
+    allowed_categories = [
+        category.name for category in category_names if category.slug != "others"
+    ] + ["Others"]
     draft, model_used = await gemini_client.generate_draft(
         topic=payload.topic,
         tone=payload.tone,
         word_count=payload.word_count,
+        categories=allowed_categories,
     )
 
     content_id = None
@@ -45,7 +52,7 @@ async def generate_draft(
                 title=draft.title,
                 body_html=draft.body_html,
                 summary=draft.summary,
-                category_id=payload.category_id,
+                category_id=payload.category_id or draft.suggested_category,
                 tags=draft.tags,
             ),
             actor=current_user,

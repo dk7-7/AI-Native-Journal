@@ -31,11 +31,11 @@ function StatusBadge({ status, error }: { status: string; error?: string | null 
       </span>
     );
   }
-  if (status === "indexing") {
+  if (status === "indexing" || status === "indexing_embeddings") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full border border-brand-200 bg-brand-50 px-2.5 py-0.5 text-[11px] font-medium text-brand-700">
         <Loader2 className="h-3 w-3 animate-spin" />
-        Indexing
+        {status === "indexing_embeddings" ? "Embedding" : "Indexing"}
       </span>
     );
   }
@@ -200,6 +200,30 @@ export function DocumentList({
                         {doc.page_count}p · {doc.chunk_count} sections ·{" "}
                         <span className="capitalize">{doc.visibility}</span>
                       </p>
+                      {(doc.index_status === "indexing" ||
+                        doc.index_status === "indexing_embeddings") && (
+                        <div className="mt-2 space-y-1">
+                          <div className="flex items-center justify-between text-[11px] text-neutral-500">
+                            <span className="capitalize">
+                              {doc.index_stage === "embedding" &&
+                              (doc.chunks_total ?? 0) > 0
+                                ? `Embedding ${doc.chunks_done ?? 0}/${doc.chunks_total} chunks...`
+                                : doc.index_stage
+                                ? `${doc.index_stage}...`
+                                : "Indexing..."}
+                            </span>
+                            <span>{doc.index_progress ?? 0}%</span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100">
+                            <div
+                              className="h-full rounded-full bg-brand-600 transition-all duration-300"
+                              style={{
+                                width: `${Math.max(4, Math.min(100, doc.index_progress ?? 5))}%`,
+                              }}
+                            />
+                          </div>
+                        </div>
+                      )}
                       {doc.index_error && (
                         <p className="mt-1 text-[11px] text-red-600 line-clamp-2">
                           {doc.index_error}

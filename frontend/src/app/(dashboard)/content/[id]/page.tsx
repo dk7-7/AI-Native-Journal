@@ -167,6 +167,14 @@ export default function ContentEditorPage() {
       setTitle(res.draft.title);
       setSummary(res.draft.summary);
       setTagsStr(res.draft.tags.join(", "));
+      if (!categoryId && res.draft.suggested_category) {
+        const suggested = categories.find(
+          (category) =>
+            category.name.toLowerCase() === res.draft.suggested_category?.toLowerCase() ||
+            category.slug.toLowerCase() === res.draft.suggested_category?.toLowerCase(),
+        );
+        setCategoryId(suggested?.id ?? "");
+      }
       editor?.commands.setContent(res.draft.body_html);
       if (res.model_used.endsWith("-fallback")) {
         setAiError(

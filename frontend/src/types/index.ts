@@ -129,6 +129,8 @@ export interface AIGenerateResponse {
     summary: string;
     body_html: string;
     tags: string[];
+    suggested_category?: string;
+    category_confidence?: number;
   };
   content_id?: string | null;
   created_by_agent: boolean;
@@ -146,7 +148,11 @@ export interface KnowledgeDocument {
   visibility: string;
   page_count: number;
   chunk_count: number;
-  index_status: "pending" | "indexing" | "indexed" | "failed";
+  index_status: "pending" | "indexing" | "indexing_embeddings" | "indexed" | "failed";
+  index_stage?: string | null;
+  index_progress?: number;
+  chunks_done?: number;
+  chunks_total?: number;
   index_error?: string | null;
   embedding_model: string;
   created_at: string;
@@ -180,4 +186,174 @@ export interface QAHistoryItem {
   feedback?: number | null;
   trace_id: string;
   created_at: string;
+}
+
+export interface MediaAsset {
+  id: string;
+  owner_id: string;
+  kind: "image" | "document";
+  filename: string;
+  mime_type: string;
+  file_size: number;
+  width?: number | null;
+  height?: number | null;
+  exif?: Record<string, unknown> | null;
+  dominant_colors?: string[] | null;
+  ai_description?: string | null;
+  ai_category?: string | null;
+  ai_tags?: string[] | null;
+  ai_objects?: string[] | null;
+  visual_context?: string | null;
+  alt_text?: string | null;
+  ocr_text?: string | null;
+  analysis_status: "pending" | "analyzing" | "done" | "failed";
+  analysis_error?: string | null;
+  thumbnail_url?: string | null;
+  file_url?: string | null;
+  score?: number | null;
+  created_at: string;
+}
+
+export interface AgentDescriptor {
+  name: string;
+  display_name: string;
+  description: string;
+  capabilities: string[];
+  allowed_tools: string[];
+  allowed_roles: string[];
+  status: string;
+}
+
+export interface AgentRunStep {
+  step: string;
+  detail: string;
+  status: string;
+  timestamp: string;
+  tool?: string;
+  output?: unknown;
+}
+
+export interface AgentUserRow {
+  id: string;
+  full_name: string;
+  email: string;
+  role: "admin" | "editor" | "user";
+  is_active: boolean;
+  created_at?: string | null;
+  article_count: number;
+}
+
+export interface AgentApprovalRow {
+  approval_id?: string;
+  content_id: string;
+  title: string;
+  author_id?: string;
+  author_name: string;
+  author_email?: string;
+  submitted_at?: string | null;
+  has_cover_thumbnail?: boolean;
+}
+
+export type AgentResultBlock =
+  | { type: "user_table"; rows: AgentUserRow[]; total?: number }
+  | { type: "approval_list"; rows: AgentApprovalRow[]; total?: number }
+  | { type: "confirmation"; action_id: string; summary: string }
+  | { type: "suggestions"; items: string[] }
+  | { type: "admin_redirect"; task: string; label?: string }
+  | { type: "text"; text: string };
+
+export interface AgentPendingAction {
+  id: string;
+  run_id: string;
+  user_id: string;
+  action: "submit" | "publish" | "approve" | "reject" | "change_role" | "set_active";
+  content_id?: string | null;
+  content_title: string;
+  publish_when_approved: boolean;
+  status: "awaiting_confirmation" | "confirmed" | "cancelled" | "expired" | "blocked";
+  reason?: string | null;
+  payload_json?: Record<string, unknown> | null;
+  created_at: string;
+  expires_at: string;
+  confirmed_at?: string | null;
+}
+
+export interface PlanStep {
+  step_id: string;
+  action: string;
+  agent: string;
+  inputs?: Record<string, unknown>;
+  depends_on?: string[];
+  status: "pending" | "running" | "done" | "failed" | "skipped" | "blocked" | "awaiting_confirmation";
+  detail?: string | null;
+  error?: string | null;
+  output?: Record<string, unknown> | null;
+  verification?: Record<string, unknown> | null;
+}
+
+export interface AgentRun {
+  id: string;
+  user_id: string;
+  conversation_id?: string | null;
+  agent_name: string;
+  task: string;
+  status:
+    | "queued"
+    | "running"
+    | "awaiting_confirmation"
+    | "succeeded"
+    | "partial"
+    | "blocked"
+    | "redirected"
+    | "failed"
+    | "cancelled";
+  plan?: PlanStep[] | null;
+  steps: AgentRunStep[];
+  result?: Record<string, unknown> | null;
+  error?: string | null;
+  trace_id: string;
+  started_at?: string | null;
+  finished_at?: string | null;
+  duration_ms?: number | null;
+  model_used?: string | null;
+  token_usage?: Record<string, unknown> | null;
+  pending_action?: AgentPendingAction | null;
+  created_at: string;
+}
+
+export interface AdminAgentRunItem {
+  id: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  agent_name: string;
+  task: string;
+  status: string;
+  duration_ms?: number | null;
+  created_at: string;
+}
+
+export interface AdminAgentRunDetail {
+  id: string;
+  user_id: string;
+  user_name: string;
+  user_email: string;
+  agent_name: string;
+  task: string;
+  status: string;
+  plan?: PlanStep[] | null;
+  steps: AgentRunStep[];
+  error?: string | null;
+  result_summary?: string | null;
+  duration_ms?: number | null;
+  created_at: string;
+}
+
+export interface AIActivityStatus {
+  recent_runs: AgentRun[];
+  total_runs: number;
+  succeeded_runs: number;
+  success_rate: number;
+  active_indexing_jobs: number;
+  active_media_jobs: number;
 }

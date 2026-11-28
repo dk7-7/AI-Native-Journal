@@ -28,7 +28,10 @@ export default function KnowledgeAssistantPage() {
     refetchInterval: (query) => {
       const items = query.state.data?.items || [];
       const hasInProgress = items.some(
-        (d) => d.index_status === "pending" || d.index_status === "indexing"
+        (d) =>
+          d.index_status === "pending" ||
+          d.index_status === "indexing" ||
+          d.index_status === "indexing_embeddings"
       );
       return hasInProgress ? 2000 : false;
     },
